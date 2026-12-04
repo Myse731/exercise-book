@@ -1,65 +1,48 @@
 #include <stdio.h>
 
-#define INF 999999
-#define N 6
-
-int graph[N][N] = {
-    {0, 2, 4, INF, INF, INF},
-    {2, 0, 3, 3, INF, INF},
-    {4, 3, 0, 2, INF, INF},
-    {INF, 3, 2, 0, 5, 8},
-    {INF, INF, INF, 5, 0, 4},
-    {INF, INF, INF, 8, 4, 0},
-};
-
-int dist[N];
-int visited[N];
-
-int findMinVertex(int dist[N], int visited[N]){
-    int min = INF;
-    int minIndex = -1;
-
-    for(int i = 0; i < N; i++){
-        if(min > dist[i] && visited[i] == 0){
-            min = dist[i];
-            minIndex = i;
-        }
-    }
-    return minIndex;
+void swap(int *a, int *b){
+    int temp = *a;
+    *a = *b;
+    *b = temp;
 }
 
-void Dijkstra(int start){
-    for(int i = 0; i < N; i++){
-        dist[i] = INF;
-        visited[i] = 0;
+void printArray(int arr[], int n){
+    for(int i = 0; i < n; i++){
+        printf("%d ", arr[i]);
     }
-    dist[start] = 0;
-    for(int count = 0; count < N; count++){
-        int u = findMinVertex(dist, visited);
-        if(u == -1) break;
-        visited[u] = 1;
-        for(int v = 0; v < N; v++){
-            if(graph[u][v] != INF && visited[v] == 0){
-                if(dist[u] + graph[u][v] < dist[v]){
-                    dist[v] = dist[u] + graph[u][v];
-                }
-            }
-        }
-    }
+    printf("\n");
 }
 
-int main(){
-    int start = 0;
-    Dijkstra(start);
-    char *places[N] = {"부산역", "초량 이바구길", "영도 흰여울 문화마을", "남포동 비프마을", "감천문화마을", "광안리 해수욕장"};
-    
-    printf("출발 장소: %s\n\n", places[start]);
-    for(int i = 0; i < N; i++){
-        if(dist[i] == INF){
-            printf("%s : INF\n",  places[i]);
-        }
-        else{
-            printf("%s : %d분\n", places[i], dist[i] * 10);
+int partition(int arr[], int low, int high){
+    int pivot = arr[high];
+    int i = low -1;
+    for(int j = low; j < high; j++){
+        if(arr[j] >= pivot){
+            i += 1;
+            swap(&arr[i], &arr[j]);
         }
     }
+    swap(&arr[i+1], &arr[high]);
+    return i+1;
+}
+
+void quickSort(int arr[], int low, int high){
+    if(low >= high){
+        return;
+    }
+    int p = partition(arr, low, high);
+    quickSort(arr, low, p-1);
+    quickSort(arr, p+1, high);
+}
+
+int main(void){
+    int n, k;
+    scanf("%d %d", &n, &k);
+    int arr[n];
+    for(int i = 0; i < n; i++){
+        scanf("%d", &arr[i]);
+    }
+    quickSort(arr, 0, n-1);
+    printArray(arr, n);
+    printArray(arr, k);
 }
